@@ -15,6 +15,7 @@
 - [Why DegreeSign Analytics](#why-degreesign-analytics)
 - [Installation](#installation)
 - [Architecture](#architecture)
+- [Demo](#demo)
 - [Quick Start](#quick-start)
 - [API Reference](#api-reference)
   - [IP Management and Rate Limiting](#ip-management-and-rate-limiting)
@@ -69,6 +70,10 @@ The package is two bundles that meet at your `record` callback: the browser bund
 
 The [architecture map](https://degreesign.github.io/ds_analytics/architecture.html) maps every module, function and type with its definition line, the relations between them, the full payload path and the browser visibility lifecycle. It is one self-contained HTML file with no network access — open it directly in a browser.
 
+## Demo
+
+Open the [live showcase](https://degreesign.github.io/ds_analytics/) to build a real page-visit payload in your browser with `recordEvent`, then follow the install steps to receive it on your own server.
+
 ## Quick Start
 
 ### 1. Track visits in the browser
@@ -122,12 +127,10 @@ await startAnalyticsServer({
 });
 
 // Inside your POST /api/analytics handler:
-const requestIP = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '';
-
-if (ipCheck(requestIP)) {
+if (ipCheck(ips)) {
     const stored = recordStats({
         ipRange: ipData.ipRange,
-        ips: requestIP,
+        ips,
         data: req.body, // the PageVisitPayload sent by the browser
     });
     // stored is false when the payload was rejected
@@ -184,9 +187,9 @@ Rate-limit and geolocate visitors by IP address. Default thresholds are `general
 
 | Export | Signature | Description |
 | --- | --- | --- |
-| `ipCheck` | `(ips: string) => 1 \| 0` | Validate a raw IP string against the black, general, white and priority lists. Returns `1` when allowed and `0` when blocked; malformed or unparsable non-empty input fails closed with `0`. |
-| `ipWhiteList` | `(ips: string) => void` | Add one or more IPs to the trusted white list. |
-| `ipPriorityList` | `(ips: string) => void` | Add one or more IPs to the high-rate-limit priority list. |
+| `ipCheck` | `(ips: string) => 1 \| 0` | Validate the IP against the black, general, white and priority lists; only the first entry of a forwarded chain is assessed. Returns `1` when allowed and `0` when blocked; malformed or unparsable non-empty input fails closed with `0`. |
+| `ipWhiteList` | `(ips: string) => void` | Add the IP to the trusted white list. |
+| `ipPriorityList` | `(ips: string) => void` | Add the IP to the high-rate-limit priority list. |
 | `ipResetLimits` | `() => IPList` | Return a fresh, empty IP list structure with zeroed counters. |
 | `ipRateLimits` | `RateLimits` | The active rate-limit thresholds object. |
 | `ipRangeUpdate` | `() => Promise<void>` | Download the IPv4 → country range database and persist it to `ip_range.json`. |

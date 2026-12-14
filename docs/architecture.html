@@ -507,17 +507,17 @@ f(`entry`, `entries`, `index.ts`, `src/index.ts`, 82);
 f(`browser`, `entries`, `browser.ts`, `src/browser.ts`, 17);
 f(`web`, `browser`, `web.ts`, `src/code/web.ts`, 276);
 f(`start`, `start`, `start.ts`, `src/code/start.ts`, 21);
-f(`stats`, `stats`, `stats.ts`, `src/code/stats.ts`, 1333);
-f(`validation`, `stats`, `validation.ts`, `src/code/validation.ts`, 90);
+f(`stats`, `stats`, `stats.ts`, `src/code/stats.ts`, 1298);
+f(`validation`, `stats`, `validation.ts`, `src/code/validation.ts`, 112);
 f(`storage`, `stats`, `storage.ts`, `src/code/storage.ts`, 37);
 f(`ip`, `ip`, `update.ts`, `src/code/update.ts`, 62);
 f(`range`, `ip`, `range.ts`, `src/code/range.ts`, 100);
-f(`analyse`, `ip`, `analyse.ts`, `src/code/analyse.ts`, 167);
-f(`manage`, `ip`, `manage.ts`, `src/code/manage.ts`, 143);
-f(`constants`, `config`, `constants.ts`, `src/code/constants.ts`, 97);
+f(`analyse`, `ip`, `analyse.ts`, `src/code/analyse.ts`, 91);
+f(`manage`, `ip`, `manage.ts`, `src/code/manage.ts`, 135);
+f(`constants`, `config`, `constants.ts`, `src/code/constants.ts`, 88);
 f(`countries`, `config`, `countries.ts`, `src/code/countries.ts`, 5);
 f(`statsTypes`, `types`, `stats.ts`, `src/types/stats.ts`, 265);
-f(`ipTypes`, `types`, `ip.ts`, `src/types/ip.ts`, 57);
+f(`ipTypes`, `types`, `ip.ts`, `src/types/ip.ts`, 66);
 f(`webTypes`, `types`, `web.ts`, `src/types/web.ts`, 15);
 f(`countryTypes`, `types`, `country.ts`, `src/types/country.ts`, 7);
 f(`generalTypes`, `types`, `general.ts`, `src/types/general.ts`, 8);
@@ -555,63 +555,63 @@ n(`web`, `webAnalytics`, 129, `webAnalytics`, `({ logged?, record }) => void`,
 n(`start`, `analyticsServer`, 7, `startAnalyticsServer`, `(config: ServiceConfig) => Promise<void>`,
     `Starts the IP service, applies the stats config and starts the stats runtime.`);
 
-n(`stats`, `trafficData`, 81, `trafficData`, `TrafficData`,
+n(`stats`, `trafficData`, 75, `trafficData`, `TrafficData`,
     `Daily traffic cache, keyed by date and page.`);
-n(`stats`, `trafficVisitsCount`, 78, `trafficVisitsCount`, `NumberObj`,
-    `Daily visit counts used to enforce the per-day limit.`);
-n(`stats`, `sessionIndex`, 83, `sessionIndex`, `SessionIndex`,
+n(`stats`, `trafficDataRead`, 76, `trafficDataRead`, `NumberObj`,
+    `Last-read time per cached day, used to evict idle entries.`);
+n(`stats`, `sessionIndex`, 77, `sessionIndex`, `SessionIndex`,
     `First-visit index per date, page and session.`);
-n(`stats`, `validURI`, 84, `validURI`, `(uri: string) => string`,
-    `Rejects non-absolute, corrupt or reserved URIs and trims long ones to 150 characters.`);
-n(`stats`, `validVisitIdentity`, 99, `validVisitIdentity`, `({ value?, maximum }) => string | undefined`,
+n(`stats`, `validURI`, 79, `validURI`, `(uri: string) => string`,
+    `Coerces a visit path to an absolute 150-character path and rejects corrupt URIs.`);
+n(`stats`, `validVisitIdentity`, 95, `validVisitIdentity`, `({ value?, maximum }) => string | undefined`,
     `Returns a safe bounded identity key, or undefined when it is invalid.`);
-n(`stats`, `sanitiseVisitFields`, 113, `sanitiseVisitFields`, `({ tag, referrer, code, winW, winH, dur }) => fields`,
+n(`stats`, `sanitiseVisitFields`, 109, `sanitiseVisitFields`, `({ tag, referrer, code, winW, winH, dur }) => fields`,
     `Drops or clamps every optional visit field before it is stored.`);
-n(`stats`, `reportableVisit`, 154, `reportableVisit`, `(visit: PageVisitRecord) => PageVisitRecord`,
+n(`stats`, `reportableVisit`, 150, `reportableVisit`, `(visit: PageVisitRecord) => PageVisitRecord`,
     `Fills the statsId and event fallbacks on a visit that is safe to report.`);
-n(`stats`, `validStoredVisit`, 160, `validStoredVisit`, `(visit: PageVisitRecord) => boolean`,
+n(`stats`, `validStoredVisit`, 156, `validStoredVisit`, `(visit: PageVisitRecord) => boolean`,
     `Rejects malformed stored visits and sanitises the fields it keeps.`);
-n(`stats`, `readStats`, 191, `readStats`, `(date: string) => TrafficDataDay | undefined`,
-    `Loads, bounds and validates one day into memory and stamps its last-read time.`);
-n(`stats`, `saveStats`, 255, `saveStats`, `() => void`,
+n(`stats`, `readStats`, 187, `readStats`, `(date: string) => TrafficDataDay | undefined`,
+    `Loads and validates one day into memory and stamps its last-read time.`);
+n(`stats`, `saveStats`, 229, `saveStats`, `() => void`,
     `Flushes today's traffic atomically and evicts days idle beyond the TTL.`);
-n(`stats`, `getSessionIndex`, 283, `getSessionIndex`, `(date, uri, visits) => Map<string, number>`,
+n(`stats`, `getSessionIndex`, 256, `getSessionIndex`, `(date, uri, visits) => Map<string, number>`,
     `Indexes the first visit of each session per page.`);
-n(`stats`, `recordStats`, 296, `recordStats`, `({ ipRange, ips, data }) => boolean`,
+n(`stats`, `recordStats`, 269, `recordStats`, `({ ipRange, ips, data }) => boolean`,
     `Validates the session and URI, sanitises optional fields, applies the statsId and event fallbacks, then appends or updates the visit.`);
-n(`stats`, `combineStats`, 420, `combineStats`, `(days: string[]) => TrafficDataDay`,
+n(`stats`, `combineStats`, 385, `combineStats`, `(days: string[]) => TrafficDataDay`,
     `Merges the requested days into one page-keyed traffic map.`);
-n(`stats`, `compareDateStrings`, 437, `compareDateStrings`, `({ startDay, endDay? }) => string[]`,
+n(`stats`, `compareDateStrings`, 402, `compareDateStrings`, `({ startDay, endDay? }) => string[]`,
     `Builds the current and previous period date lists.`);
-n(`stats`, `compareStats`, 483, `compareStats`, `({ startDay, endDay?, includeRaw? }) => reports`,
+n(`stats`, `compareStats`, 448, `compareStats`, `({ startDay, endDay?, includeRaw? }) => reports`,
     `Analyses the current period against the previous one.`);
-n(`stats`, `compare24hr`, 505, `compare24hr`, `(includeRaw = false) => reports`,
+n(`stats`, `compare24hr`, 470, `compare24hr`, `(includeRaw = false) => reports`,
     `Buckets the last 48 hours into two 30-minute-resolution reports.`);
-n(`stats`, `getURIAlias`, 563, `getURIAlias`, `(uri: string) => string`,
+n(`stats`, `getURIAlias`, 528, `getURIAlias`, `(uri: string) => string`,
     `Maps a URI to its configured display alias.`);
-n(`stats`, `getPeriodStr`, 569, `getPeriodStr`, `({ num, endTime? }) => string`,
+n(`stats`, `getPeriodStr`, 534, `getPeriodStr`, `({ num, endTime? }) => string`,
     `Joins the last num days as one date string.`);
-n(`stats`, `statsPeriodStr`, 586, `statsPeriodStr`, `({ days, endTime? }) => { thisPeriod, prvPeriod }`,
+n(`stats`, `statsPeriodStr`, 551, `statsPeriodStr`, `({ days, endTime? }) => { thisPeriod, prvPeriod }`,
     `Produces the two comma-separated date strings for a period pair.`);
-n(`stats`, `statsAddOne`, 622, `statsAddOne`, `({ typeName, visitsObj, visitorsObj, visitId }) => void`,
+n(`stats`, `statsAddOne`, 587, `statsAddOne`, `({ typeName, visitsObj, visitorsObj, visitId }) => void`,
     `Adds one visit and one visitor to a dimension tally.`);
-n(`stats`, `formatVisits`, 642, `formatVisits`, `({ visitors, visits }) => VisitorVisitsType[]`,
+n(`stats`, `formatVisits`, 607, `formatVisits`, `({ visitors, visits }) => VisitorVisitsType[]`,
     `Turns a visitor map into a sorted [name, visitors, visits] list.`);
-n(`stats`, `freqVisits`, 659, `freqVisits`, `({ visitorsCount, freqVisitors }) => string[]`,
+n(`stats`, `freqVisits`, 624, `freqVisits`, `({ visitorsCount, freqVisitors }) => string[]`,
     `Summarises repeat visitors that come back on more than three days.`);
-n(`stats`, `chartSeries`, 732, `chartSeries`, `({ timeVisits, timeVisitors, resolution, days }) => charts`,
+n(`stats`, `chartSeries`, 697, `chartSeries`, `({ timeVisits, timeVisitors, resolution, days }) => charts`,
     `Buckets visits and visitors into a fixed number of chart points.`);
-n(`stats`, `tagAccumulator`, 780, `tagAccumulator`, `() => TagMetricAccumulator`,
+n(`stats`, `tagAccumulator`, 745, `tagAccumulator`, `() => TagMetricAccumulator`,
     `Creates empty per-tag counters for clicks or in-views.`);
-n(`stats`, `tagVisitAdd`, 790, `tagVisitAdd`, `({ tagTotals, tag, visitData, visitId, deviceType }) => void`,
+n(`stats`, `tagVisitAdd`, 755, `tagVisitAdd`, `({ tagTotals, tag, visitData, visitId, deviceType }) => void`,
     `Folds one interaction event into its tag's totals.`);
-n(`stats`, `buildTagMetrics`, 842, `buildTagMetrics`, `({ tagTotals, dateReqStr, resolution }) => StatsTagMetricSets`,
+n(`stats`, `buildTagMetrics`, 807, `buildTagMetrics`, `({ tagTotals, dateReqStr, resolution }) => StatsTagMetricSets`,
     `Finalises counters into per-tag totals, countries, devices and charts.`);
-n(`stats`, `analyseStats`, 882, `analyseStats`, `(params: StatsReqParams) => StatsAnalysisResult`,
+n(`stats`, `analyseStats`, 847, `analyseStats`, `(params: StatsReqParams) => StatsAnalysisResult`,
     `Filters spam and aggregates pages, countries, devices, charts, tags and repeats.`);
-n(`stats`, `configStats`, 1303, `configStats`, `(config: StatsConfig) => void`,
+n(`stats`, `configStats`, 1268, `configStats`, `(config: StatsConfig) => void`,
     `Copies the stats config into the shared runtime config.`);
-n(`stats`, `startStats`, 1311, `startStats`, `() => void`,
+n(`stats`, `startStats`, 1276, `startStats`, `() => void`,
     `Ensures the traffic folder exists and flushes it every 15 seconds.`);
 
 n(`validation`, `createDictionary`, 11, `createDictionary`, `<T>() => T`,
@@ -628,6 +628,8 @@ n(`validation`, `validNumber`, 63, `validNumber`, `({ value?, minimum?, maximum?
     `Accepts an optional finite number inside the bounds.`);
 n(`validation`, `validEvent`, 79, `validEvent`, `(event?: StatsEventType) => boolean`,
     `Accepts an optional known stats event.`);
+n(`validation`, `validPageVisitPayload`, 82, `validPageVisitPayload`, `(data?: PageVisitPayload) => boolean`,
+    `Requires the strict visit payload shape before a record is accepted.`);
 
 n(`storage`, `writeJsonAtomic`, 6, `writeJsonAtomic`, `<T>({ filePath, data }) => boolean`,
     `Writes JSON to a private temporary file and renames it into place.`);
@@ -644,25 +646,21 @@ n(`range`, `ipRangeOverflow`, 37, `ipRangeOverflow`, `() => IPRange[]`,
 n(`range`, `ipCountryDataUpdate`, 41, `ipCountryDataUpdate`, `() => Promise<IPRange[]>`,
     `Streams the IPv4 range CSV within size and count limits and parses it into sorted ranges.`);
 
-n(`analyse`, `ipNumericalValue`, 28, `ipNumericalValue`, `(ip: string) => number`,
-    `Converts a dotted IPv4 address to one number.`);
-n(`analyse`, `ipArray`, 44, `ipArray`, `(ips: string) => string[]`,
-    `Splits a bounded proxy list into canonical addresses.`);
-n(`analyse`, `ipv4Mapped`, 55, `ipv4Mapped`, `(ip: string) => string`,
-    `Unwraps an IPv4-mapped IPv6 address into dotted form.`);
-n(`analyse`, `canonicalIP`, 66, `canonicalIP`, `(ip: string) => string`,
-    `Returns one safe canonical IP key, or an empty string when invalid.`);
-n(`analyse`, `validIP`, 89, `validIP`, `(ip: string) => boolean`,
-    `Accepts an IP only when it has a canonical safe form.`);
-n(`analyse`, `ipRangesMax`, 93, `ipRangesMax`, `number`,
+n(`analyse`, `ipArray`, 83, `ipArray`, `(ips: string) => string[]`,
+    `Public alias of the shared utils helper: splits a bounded proxy list into canonical addresses.`);
+n(`analyse`, `ipNumericalValue`, 84, `ipNumericalValue`, `(ip: string) => number`,
+    `Public alias of the shared utils helper: converts a dotted IPv4 address to one number.`);
+n(`analyse`, `validIP`, 85, `validIP`, `(ip: string) => boolean`,
+    `Public alias of the shared utils helper: accepts an IP only when it has a canonical safe form.`);
+n(`analyse`, `ipRangesMax`, 13, `ipRangesMax`, `number`,
     `Ceiling on the number of parsed country ranges.`);
-n(`analyse`, `validIPRange`, 97, `validIPRange`, `({ startNum, endNum, country }) => boolean`,
+n(`analyse`, `validIPRange`, 17, `validIPRange`, `({ startNum, endNum, country }) => boolean`,
     `Checks range bounds and the country code before a range is kept.`);
-n(`analyse`, `ipRangeSort`, 105, `ipRangeSort`, `(ipRange: IPRange[]) => IPRange[]`,
+n(`analyse`, `ipRangeSort`, 25, `ipRangeSort`, `(ipRange: IPRange[]) => IPRange[]`,
     `Drops invalid rows, bounds the list and sorts ranges by start number once.`);
-n(`analyse`, `ipRangeIndex`, 120, `ipRangeIndex`, `(ipRange, num) => number`,
+n(`analyse`, `ipRangeIndex`, 44, `ipRangeIndex`, `(ipRange, num) => number`,
     `Binary-searches the greatest start number not above the address.`);
-n(`analyse`, `ipCountryCode`, 132, `ipCountryCode`, `({ code?, ips, ipRange }) => CountryCode`,
+n(`analyse`, `ipCountryCode`, 56, `ipCountryCode`, `({ code?, ips, ipRange }) => CountryCode`,
     `Resolves the visitor country from the payload or the IP range.`);
 
 n(`manage`, `ipResetLimits`, 18, `ipResetLimits`, `() => IPList`,
@@ -673,17 +671,19 @@ n(`manage`, `ipCounterSizes`, 14, `ipCounterSizes`, `WeakMap<NumberObj, number>`
     `Tracks the entry count of each rate-limit counter map.`);
 n(`manage`, `ipCounterAdd`, 31, `ipCounterAdd`, `({ counters, ip }) => void`,
     `Increments one bounded counter entry.`);
-n(`manage`, `ipCheck`, 39, `ipCheck`, `(ips: string) => 1 | 0`,
-    `Applies rate limits and blacklists an IP that exceeds the general limit.`);
-n(`manage`, `ipWhiteList`, 78, `ipWhiteList`, `(ips: string) => void`,
-    `Increments the white-list counter for each address.`);
-n(`manage`, `ipPriorityList`, 90, `ipPriorityList`, `(ips: string) => void`,
-    `Increments the priority counter for each address.`);
-n(`manage`, `ipData`, 101, `ipData`, `IPData`,
+n(`manage`, `ipTrustAdd`, 39, `ipTrustAdd`, `({ counters, ips }) => void`,
+    `Validates the first address in the chain and adds it to a trusted counter map.`);
+n(`manage`, `ipCheck`, 47, `ipCheck`, `(ips: string) => 1 | 0`,
+    `Checks the first address in the forwarded chain against the trusted, black and general limits.`);
+n(`manage`, `ipWhiteList`, 82, `ipWhiteList`, `(ips: string) => void`,
+    `Adds the first address in the chain to the white list.`);
+n(`manage`, `ipPriorityList`, 88, `ipPriorityList`, `(ips: string) => void`,
+    `Adds the first address in the chain to the priority list.`);
+n(`manage`, `ipData`, 93, `ipData`, `IPData`,
     `Shared in-memory IP lists and the loaded country ranges.`);
-n(`manage`, `ipRangeUpdate`, 105, `ipRangeUpdate`, `() => Promise<void>`,
+n(`manage`, `ipRangeUpdate`, 97, `ipRangeUpdate`, `() => Promise<void>`,
     `Downloads new ranges, keeps them in memory and stores them atomically as JSON.`);
-n(`manage`, `ipListReset`, 115, `ipListReset`, `() => void`,
+n(`manage`, `ipListReset`, 107, `ipListReset`, `() => void`,
     `Clears the rate-limit counters while retaining unexpired blacklist entries.`);
 
 n(`constants`, `ipSourceUrl`, 10, `ipSourceUrl`, `string`,
@@ -720,21 +720,15 @@ n(`constants`, `dimensionMax`, 41, `dimensionMax`, `number`,
     `Maximum accepted window dimension.`);
 n(`constants`, `durationMax`, 43, `durationMax`, `number`,
     `Maximum accepted visit duration in seconds.`);
-n(`constants`, `visitsPerUriMax`, 45, `visitsPerUriMax`, `number`,
-    `Maximum stored visits per URI.`);
-n(`constants`, `urisPerDayMax`, 47, `urisPerDayMax`, `number`,
-    `Maximum distinct URIs per day.`);
-n(`constants`, `visitsPerDayMax`, 49, `visitsPerDayMax`, `number`,
-    `Maximum stored visits per day.`);
-n(`constants`, `reportDaysMax`, 51, `reportDaysMax`, `number`,
+n(`constants`, `reportDaysMax`, 45, `reportDaysMax`, `number`,
     `Maximum days in one report period.`);
-n(`constants`, `reportResolutionMax`, 53, `reportResolutionMax`, `number`,
+n(`constants`, `reportResolutionMax`, 47, `reportResolutionMax`, `number`,
     `Maximum chart resolution.`);
-n(`constants`, `timestampFutureLimit`, 55, `timestampFutureLimit`, `number`,
+n(`constants`, `timestampFutureLimit`, 49, `timestampFutureLimit`, `number`,
     `Allowed clock drift into the future.`);
-n(`constants`, `statsConfig`, 56, `statsConfig`, `StatsConfig`,
+n(`constants`, `statsConfig`, 50, `statsConfig`, `StatsConfig`,
     `Live stats settings: folder, domain, excludes, engines and aliases.`);
-n(`constants`, `webConfig`, 63, `webConfig`, `WebConfig`,
+n(`constants`, `webConfig`, 57, `webConfig`, `WebConfig`,
     `Live browser settings.`);
 
 n(`countries`, `countriesCodes`, 1, `countriesCodes`, `Record<string, 1>`,
@@ -813,6 +807,8 @@ n(`ipTypes`, `IPConfig`, 33, `IPConfig`, `{ ipRangeRefreshInterval?, ipLimitRese
     `IP service intervals.`);
 n(`ipTypes`, `RateLimits`, 41, `RateLimits`, `{ generalAccess, whiteListed, priorityAccess }`,
     `Rate-limit thresholds.`);
+n(`ipTypes`, `IPTrustInput`, 51, `IPTrustInput`, `{ counters, ips }`,
+    `Counter map and the IP or forwarded chain for a trusted-list add.`);
 
 n(`webTypes`, `WebConfig`, 4, `WebConfig`, `{ checkInterval? }`,
     `Browser heartbeat setting.`);
@@ -905,15 +901,14 @@ e(`stats.readStats`, `stats.validURI`, `call`);
 e(`stats.readStats`, `stats.validStoredVisit`, `call`);
 e(`stats.readStats`, `stats.reportableVisit`, `call`);
 e(`stats.readStats`, `stats.trafficData`, `store`);
-e(`stats.readStats`, `stats.trafficVisitsCount`, `store`);
+e(`stats.readStats`, `stats.trafficDataRead`, `store`);
 e(`stats.readStats`, `constants.statsConfig`, `call`);
 e(`stats.readStats`, `constants.dateKeyShape`, `call`);
-e(`stats.readStats`, `constants.urisPerDayMax`, `call`);
-e(`stats.readStats`, `constants.visitsPerDayMax`, `call`);
-e(`stats.readStats`, `constants.visitsPerUriMax`, `call`);
 e(`stats.saveStats`, `stats.readStats`, `call`);
 e(`stats.saveStats`, `storage.writeJsonAtomic`, `call`);
 e(`stats.saveStats`, `stats.trafficData`, `store`);
+e(`stats.saveStats`, `stats.trafficDataRead`, `store`);
+e(`stats.saveStats`, `stats.sessionIndex`, `store`);
 e(`stats.saveStats`, `constants.statsConfig`, `call`);
 e(`stats.saveStats`, `constants.trafficDataCacheTtl`, `call`);
 e(`stats.getSessionIndex`, `stats.sessionIndex`, `store`);
@@ -922,17 +917,13 @@ e(`stats.recordStats`, `stats.validURI`, `call`);
 e(`stats.recordStats`, `stats.validVisitIdentity`, `call`);
 e(`stats.recordStats`, `stats.sanitiseVisitFields`, `call`);
 e(`stats.recordStats`, `stats.reportableVisit`, `call`);
-e(`stats.recordStats`, `validation.validEvent`, `call`);
+e(`stats.recordStats`, `validation.validPageVisitPayload`, `call`);
 e(`stats.recordStats`, `stats.readStats`, `call`);
 e(`stats.recordStats`, `stats.getSessionIndex`, `call`);
-e(`stats.recordStats`, `stats.trafficVisitsCount`, `store`);
 e(`stats.recordStats`, `analyse.ipCountryCode`, `call`);
 e(`stats.recordStats`, `constants.sessionMaxLength`, `call`);
 e(`stats.recordStats`, `constants.statsIdMaxLength`, `call`);
 e(`stats.recordStats`, `constants.timestampFutureLimit`, `call`);
-e(`stats.recordStats`, `constants.urisPerDayMax`, `call`);
-e(`stats.recordStats`, `constants.visitsPerDayMax`, `call`);
-e(`stats.recordStats`, `constants.visitsPerUriMax`, `call`);
 e(`stats.combineStats`, `stats.readStats`, `call`);
 e(`stats.compareDateStrings`, `stats.statsPeriodStr`, `call`);
 e(`stats.compareDateStrings`, `constants.reportDaysMax`, `call`);
@@ -985,10 +976,6 @@ e(`range.ipCountryDataUpdate`, `constants.ipSourceUrl`, `store`);
 e(`range.ipRangeParse`, `analyse.validIPRange`, `call`);
 e(`range.ipRangeAppend`, `range.ipRangeParse`, `call`);
 e(`range.ipRangeAppend`, `analyse.ipRangesMax`, `call`);
-e(`analyse.ipArray`, `analyse.canonicalIP`, `call`);
-e(`analyse.canonicalIP`, `analyse.ipv4Mapped`, `call`);
-e(`analyse.canonicalIP`, `constants.reservedKeys`, `call`);
-e(`analyse.validIP`, `analyse.canonicalIP`, `call`);
 e(`analyse.ipRangeSort`, `analyse.validIPRange`, `call`);
 e(`analyse.ipRangeSort`, `analyse.ipRangesMax`, `call`);
 e(`manage.ipCheck`, `analyse.ipArray`, `call`);
@@ -997,12 +984,13 @@ e(`manage.ipCheck`, `constants.ipRateLimits`, `call`);
 e(`manage.ipCheck`, `manage.ipData`, `store`);
 e(`manage.ipCheck`, `manage.ipBlackListExpiry`, `call`);
 e(`manage.ipCheck`, `manage.ipCounterAdd`, `call`);
-e(`manage.ipWhiteList`, `analyse.ipArray`, `call`);
-e(`manage.ipWhiteList`, `analyse.validIP`, `call`);
-e(`manage.ipWhiteList`, `manage.ipCounterAdd`, `call`);
-e(`manage.ipPriorityList`, `analyse.ipArray`, `call`);
-e(`manage.ipPriorityList`, `analyse.validIP`, `call`);
-e(`manage.ipPriorityList`, `manage.ipCounterAdd`, `call`);
+e(`manage.ipTrustAdd`, `analyse.ipArray`, `call`);
+e(`manage.ipTrustAdd`, `analyse.validIP`, `call`);
+e(`manage.ipTrustAdd`, `manage.ipCounterAdd`, `call`);
+e(`manage.ipWhiteList`, `manage.ipTrustAdd`, `call`);
+e(`manage.ipWhiteList`, `manage.ipData`, `store`);
+e(`manage.ipPriorityList`, `manage.ipTrustAdd`, `call`);
+e(`manage.ipPriorityList`, `manage.ipData`, `store`);
 e(`manage.ipCounterAdd`, `manage.ipCounterSizes`, `store`);
 e(`manage.ipListReset`, `manage.ipData`, `store`);
 e(`manage.ipListReset`, `manage.ipBlackListExpiry`, `call`);
@@ -1039,6 +1027,9 @@ e(`statsTypes.StatsDeviceType`, `statsTypes.StatsDevice`, `type`);
 e(`statsTypes.StatsFreqVisits`, `statsTypes.PageVisitRecord`, `type`);
 e(`statsTypes.StatsConfig`, `constants.statsConfig`, `type`);
 e(`validation.validEvent`, `statsTypes.StatsEventType`, `type`);
+e(`validation.validPageVisitPayload`, `statsTypes.PageVisitPayload`, `type`);
+e(`validation.validPageVisitPayload`, `statsTypes.StatsEventType`, `type`);
+e(`manage.ipTrustAdd`, `ipTypes.IPTrustInput`, `type`);
 e(`ipTypes.RateLimits`, `constants.ipRateLimits`, `type`);
 e(`ipTypes.IPData`, `ipTypes.IPList`, `type`);
 e(`ipTypes.IPData`, `ipTypes.IPRange`, `type`);

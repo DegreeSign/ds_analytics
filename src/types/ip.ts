@@ -47,6 +47,14 @@ interface RateLimits {
     priorityAccess: number;
 }
 
+/** Trusted list input */
+interface IPTrustInput {
+    /** Counter map */
+    counters: NumberObj;
+    /** IP or chain */
+    ips: string;
+}
+
 export {
     IPList,
     IPCountryRange,
@@ -54,4 +62,5 @@ export {
     IPData,
     IPConfig,
     RateLimits,
+    IPTrustInput,
 }

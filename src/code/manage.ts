@@ -1,5 +1,5 @@
 import { NumberObj, oneHr, seoDt } from "@degreesign/utils";
-import { IPList, IPData } from "../types/ip";
+import { IPList, IPData, IPTrustInput } from "../types/ip";
 import { ipArray, validIP } from "./analyse";
 import { ipRateLimits } from "./constants";
 import { ipCountryDataUpdate } from "./range";
@@ -35,67 +35,59 @@ const
         counters[ip] = 1;
         ipCounterSizes.set(counters, size + 1);
     },
+    /** Trusted list addition */
+    ipTrustAdd = ({
+        counters,
+        ips,
+    }: IPTrustInput) => {
+        const ip = ipArray(ips)?.[0]; // client address
+        if (validIP(ip)) ipCounterAdd({ counters, ip });
+    },
     /** IP spam check */
     ipCheck = (ips: string) => {
         try {
+            if (!ips?.trim()) return 1;
             const
+                ip = ipArray(ips)?.[0], // client address
                 ipL = ipData.ipList,
                 now = Date.now(),
                 generalList = ipRateLimits.generalAccess, // general visitor
                 whiteList = ipRateLimits.whiteListed, // white list
                 priorityList = ipRateLimits.priorityAccess; // priority list
 
-            // check array against limits
-            const ipA = ipArray(ips);
-            if (!ipA.length) return ips?.trim() ? 0 : 1;
-            for (let i = 0; i < ipA.length; i++) {
-                const u = ipA[i]; // check each ip
-                if (u && validIP(u)) {
-                    if (ipL.p[u] < priorityList || ipL.w[u] < whiteList) { break; } // cloud list
-                    const expiry = ipBlackListExpiry.get(u);
-                    if (expiry && expiry > now) { return 0; } // black list
-                    if (expiry) { // expired black entry
-                        ipBlackListExpiry.delete(u);
-                        const blackIndex = ipL.b.indexOf(u);
-                        if (blackIndex > -1) ipL.b.splice(blackIndex, 1);
-                        ipL.l[u] = 0; // fresh counter window
-                    };
-                    if (ipL.l[u]) {
-                        if (ipL.l[u] > generalList) {
-                            if (ipL.b.length < ipListMaxEntries) {
-                                ipL.b.push(u);
-                                ipBlackListExpiry.set(u, now + ipBlackListTtl);
-                            };
-                            return 0; // add to black list
-                        } else { ipCounterAdd({ counters: ipL.l, ip: u }); }; // general list ++
-                    } else { ipCounterAdd({ counters: ipL.l, ip: u }); }; // add to general list
-                };
+            if (!validIP(ip)) return 0;
+            if (ipL.p[ip] >= priorityList || ipL.w[ip] >= whiteList)
+                return 1; // trusted
+
+            const expiry = ipBlackListExpiry.get(ip);
+            if (expiry && expiry > now) { return 0; } // black list
+            if (expiry) { // expired black entry
+                ipBlackListExpiry.delete(ip);
+                const blackIndex = ipL.b.indexOf(ip);
+                if (blackIndex > -1) ipL.b.splice(blackIndex, 1);
+                ipL.l[ip] = 0; // fresh counter window
             };
+            if (ipL.l[ip] > generalList) {
+                if (ipL.b.length < ipListMaxEntries) {
+                    ipL.b.push(ip);
+                    ipBlackListExpiry.set(ip, now + ipBlackListTtl);
+                };
+                return 0; // add to black list
+            };
+            ipCounterAdd({ counters: ipL.l, ip: ip });
             return 1;
         } catch (e) { console.log(seoDt(), `Validating IP failed`, e); return 0; };
     },
     /** IP add to whitelist */
     ipWhiteList = (ips: string) => {
         try {
-            const
-                ipL = ipData.ipList,
-                list = ipArray(ips);
-            for (let i = 0; i < list.length; i++) {
-                const u = list[i];
-                if (u && validIP(u)) ipCounterAdd({ counters: ipL.w, ip: u });
-            };
+            ipTrustAdd({ counters: ipData.ipList.w, ips });
         } catch (e) { console.log(seoDt(), `Checking IP whitelist failed`, e); };
     },
     /** IP add to priority list */
     ipPriorityList = (ips: string) => {
         try {
-            const
-                ipL = ipData.ipList,
-                list = ipArray(ips);
-            for (let i = 0; i < list.length; i++) {
-                const u = list[i];
-                if (u && validIP(u)) ipCounterAdd({ counters: ipL.p, ip: u });
-            };
+            ipTrustAdd({ counters: ipData.ipList.p, ips });
         } catch (e) { console.log(seoDt(), `Checking IP priority list failed`, e); };
     },
     ipData: IPData = {

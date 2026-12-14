@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!--
+        Showcase page for @degreesign/analytics. Markup and metadata only;
+        styles live in showcase.css and behaviour in showcase.js.
+    -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Understand audience direction — self-hosted analytics, no third parties</title>
+    <meta name="description" content="Record pageviews, clicks and in-view events with a rotating anonymous statsId, then aggregate them into reports on your own Node.js server. Minimal data, no cookies, no third parties, MIT licence.">
+    <meta name="theme-color" content="#faf6ee">
+    <link rel="canonical" href="https://degreesign.github.io/ds_analytics/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta property="og:title" content="Understand audience direction — self-hosted analytics, no third parties">
+    <meta property="og:description" content="Pageviews, clicks and in-view events recorded with an anonymous statsId and aggregated on your own server. Minimal data, no cookies, no third-party analytics.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="@degreesign/analytics">
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "What does it do?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "The browser bundle records pageviews, clicks and in-view events and hands each payload to your record callback. The Node.js bundle receives those payloads, rate-limits IPs, resolves countries and stores visits as JSON files you own."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is it free?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. It is released under the MIT License for personal and commercial projects."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does it use cookies?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. Visitors are identified by a random statsId kept in localStorage and reused for up to one month. The package sets no tracking cookies."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does it need a server?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, for storage and reports. The browser bundle only builds payloads; a Node.js 18+ process receives them, rate-limits them and writes daily traffic JSON under the configured trafficDir."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does it work in Node.js and the browser?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. The package ships a CommonJS build for Node.js 18+ and a UMD browser build that exposes the global dsAnalytics. It is framework agnostic and written in TypeScript."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "What does it not do?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "It does not render a dashboard. It returns report objects, charts data and per-tag metrics for you to display; there is no hosted UI, no login and no third-party analytics service."
+                    }
+                }
+            ]
+        }
+    </script>
+    <script>
+        document.documentElement.classList.add("js");
+    </script>
+    <link rel="stylesheet" href="./showcase.css">
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="hero" id="top">
+        <div class="shell hero-grid">
+            <div class="hero-copy">
+                <a class="brand hero-brand" href="#top" aria-label="@degreesign/analytics home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 20V10M10 20V5M16 20v-7M22 20H2"></path>
+                        </svg>
+                    </span>
+                    <span>@degreesign/analytics</span>
+                </a>
+                <p class="eyebrow">
+                    <span class="dot" aria-hidden="true"></span>
+                    Self-hosted analytics &middot; no cookies
+                </p>
+                <h1>
+                    See the direction.<br>
+                    <span class="grad">Not the person.<br>No third parties.</span>
+                </h1>
+                <p class="lead">
+                    Record pageviews, clicks and in-view events with a rotating
+                    anonymous statsId, then aggregate them into reports on your
+                    own Node.js server. Minimal signals, maximum privacy.
+                </p>
+                <div class="actions">
+                    <a class="button primary" href="#demo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                            <path d="m7 9 3 3-3 3M13 15h4"></path>
+                        </svg>
+                        Try the live demo
+                    </a>
+                    <a class="button ghost" href="#install">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v11m0 0 4-4m-4 4-4-4"></path>
+                            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                        </svg>
+                        Install
+                    </a>
+                    <a class="button ghost" href="https://github.com/DegreeSign/ds_analytics" target="_blank" rel="noreferrer">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"></path>
+                        </svg>
+                        GitHub
+                    </a>
+                </div>
+                <a class="hero-proof" href="#case-study">
+                    <img src="coinexams-logo.svg" alt="" width="18" height="18">
+                    In production at CoinExams
+                </a>
+                <p class="hero-note">
+                    MIT licence &middot; Node.js 18+ and any modern browser
+                    &middot; two runtime dependencies &middot; no cookies
+                </p>
+            </div>
+
+            <div class="console reveal" aria-label="Payload preview">
+                <div class="console-top">
+                    <span class="lights" aria-hidden="true">
+                        <i></i><i></i><i></i>
+                    </span>
+                    <span class="console-title">payload / browser</span>
+                    <span class="live">
+                        <i aria-hidden="true"></i>
+                        real API
+                    </span>
+                </div>
+                <div class="console-body">
+                    <p class="console-message user">
+                        recordEvent({ eventType: "click", tag: "signup-cta" })
+                    </p>
+                    <pre class="console-message bot"><code>{
+  statsId:  "…",  session: "…",
+  timestamp: 1765…, uri: "/pricing",
+  event: "click",  tag: "signup-cta",
+  winW: 1280, winH: 800, code: "DE"
+}</code></pre>
+                </div>
+                <div class="console-chips">
+                    <span>one call</span>
+                    <span>statsId in localStorage</span>
+                    <span>no cookie</span>
+                    <span>your record callback</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="shell stats reveal">
+            <div>
+                <strong>3</strong>
+                <span>event types</span>
+            </div>
+            <div>
+                <strong>0</strong>
+                <span>cookies set by the sdk</span>
+            </div>
+            <div>
+                <strong>2</strong>
+                <span>runtime dependencies</span>
+            </div>
+            <div>
+                <strong>15</strong>
+                <span>seconds between flushes</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section band" id="why">
+            <div class="shell">
+                <div class="section-head reveal">
+                    <p class="eyebrow">Why this exists</p>
+                    <h2>Three things you stop paying for.</h2>
+                    <p class="lead">
+                        Hosted analytics bills per event and keeps the raw
+                        records. A cookie banner asks for consent before you can
+                        count anything. This package replaces both with files on
+                        your own disk.
+                    </p>
+                </div>
+                <div class="why-grid">
+                    <article class="why-item reveal">
+                        <span class="why-mark">01</span>
+                        <h3>The third-party script.</h3>
+                        <p>Your page talks to your server only, so visitor data never leaves your infrastructure.</p>
+                    </article>
+                    <article class="why-item reveal">
+                        <span class="why-mark">02</span>
+                        <h3>The cookie banner.</h3>
+                        <p>A random statsId in localStorage identifies a visitor for up to one month without a tracking cookie.</p>
+                    </article>
+                    <article class="why-item reveal">
+                        <span class="why-mark">03</span>
+                        <h3>The per-event invoice.</h3>
+                        <p>Visits land in daily JSON buckets under your trafficDir, ready for reports you run on your own terms.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="demo">
+            <div class="shell">
+                <div class="section-head reveal">
+                    <p class="eyebrow">Live demo</p>
+                    <h2>Build a real payload in your browser.</h2>
+                    <p class="lead">
+                        The demo loads the published browser bundle and calls
+                        its public <code>recordEvent</code>. You get the exact
+                        object your server would receive. Nothing is sent, and
+                        the only thing stored is the anonymous statsId.
+                    </p>
+                </div>
+
+                <ol class="challenge reveal">
+                    <li><span>01</span> Choose pageview, click or inview.</li>
+                    <li><span>02</span> Type an interaction tag.</li>
+                    <li><span>03</span> Record it and read the payload.</li>
+                </ol>
+
+                <div class="demo-option reveal">
+                    <label for="demo-event">Event type</label>
+                    <select id="demo-event">
+                        <option value="click">click &mdash; interaction with a tag</option>
+                        <option value="inview">inview &mdash; element became visible</option>
+                        <option value="pageview">pageview &mdash; no tag</option>
+                    </select>
+                    <p>
+                        Click and inview carry a tag; pageviews do not. Tags
+                        allow letters, digits, <code>_</code> and <code>-</code>,
+                        up to 64 characters.
+                    </p>
+                </div>
+
+                <div class="demo-window reveal" id="demo-card">
+                    <div class="demo-bar">
+                        <span class="lights" aria-hidden="true">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="demo-bar-title">
+                            demo / <span id="demo-badge">nothing loaded</span>
+                        </span>
+                        <span class="live">
+                            <i aria-hidden="true"></i>
+                            local
+                        </span>
+                    </div>
+                    <div class="demo-body">
+                        <div class="thread" id="demo-thread" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Demo output">
+                            <p class="thread-empty" id="demo-empty">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                    <path d="m7 9 3 3-3 3M13 15h4"></path>
+                                </svg>
+                                Press Record to build one payload with the real
+                                browser bundle.
+                            </p>
+                        </div>
+                        <aside class="demo-rail" aria-label="Session details">
+                            <p class="rail-label">Session</p>
+                            <div class="rail-row">
+                                <span>Runtime</span>
+                                <strong id="demo-runtime">auto</strong>
+                            </div>
+                            <div class="rail-row">
+                                <span>Mode</span>
+                                <strong id="demo-mode">auto</strong>
+                            </div>
+                            <div class="rail-row">
+                                <span>Cost</span>
+                                <strong>one call</strong>
+                            </div>
+                            <div class="rail-row">
+                                <span>Limit</span>
+                                <strong>64-char tag</strong>
+                            </div>
+                            <p class="rail-label spaced">Payload</p>
+                            <p class="rail-speed" id="demo-speed">-</p>
+                            <button class="rail-reset" id="demo-reset" type="button">
+                                Reset demo
+                            </button>
+                        </aside>
+                    </div>
+                    <div class="demo-controls">
+                        <p class="status" id="demo-status" role="status" aria-live="polite">
+                            Idle. Nothing loaded.
+                        </p>
+                        <progress id="demo-progress" max="100" value="0" aria-label="Progress" hidden></progress>
+                        <form class="demo-form" id="demo-form">
+                            <label class="sr-only" for="demo-input">Interaction tag</label>
+                            <input id="demo-input" name="tag" type="text" value="signup-cta" maxlength="64" autocomplete="off" placeholder="signup-cta">
+                            <button class="button ink" id="demo-send" type="submit">Record</button>
+                            <button class="button ghost" id="demo-stop" type="button" hidden>Stop</button>
+                        </form>
+                    </div>
+                </div>
+                <p class="warn">
+                    <strong>First run loads one script.</strong>
+                    The browser bundle comes from jsDelivr on the first click and
+                    is reused afterwards. Without a network the demo stops with a
+                    readable error instead of a spinner.
+                </p>
+            </div>
+        </section>
+
+        <section class="section band" id="capabilities">
+            <div class="shell">
+                <div class="section-head reveal">
+                    <p class="eyebrow">What you get</p>
+                    <h2>Capture, protect, store, report.</h2>
+                    <p class="lead">
+                        Every card below is a public export or a documented
+                        default. Nothing here needs another service.
+                    </p>
+                </div>
+                <div class="cards">
+                    <article class="card reveal">
+                        <div class="icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                                <path d="m7 9 3 3-3 3M13 15h4"></path>
+                            </svg>
+                        </div>
+                        <h3>Browser pageview heartbeat.</h3>
+                        <p><code>webAnalytics</code> records a visit, then repeats on a backing-off timer that pauses in background tabs.</p>
+                        <div class="tags">
+                            <span>webAnalytics</span>
+                            <span>5 s default</span>
+                        </div>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 7h8M16 7h4M4 17h4M12 17h8"></path>
+                                <circle cx="14" cy="7" r="2"></circle>
+                                <circle cx="10" cy="17" r="2"></circle>
+                            </svg>
+                        </div>
+                        <h3>Tagged interactions.</h3>
+                        <p><code>recordEvent</code> builds click and inview payloads with a required tag, so reports can rank the controls people use.</p>
+                        <div class="tags">
+                            <span>recordEvent</span>
+                            <span>StatsEventType</span>
+                        </div>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path>
+                                <path d="m9 12 2 2 4-4"></path>
+                            </svg>
+                        </div>
+                        <h3>IP rate limits and spam checks.</h3>
+                        <p><code>ipCheck</code> applies black, general, white and priority lists with counters that reset on a timer.</p>
+                        <div class="tags">
+                            <span>100 / 500 / 3000</span>
+                            <span>5 min reset</span>
+                        </div>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"></path>
+                            </svg>
+                        </div>
+                        <h3>Country from the IP range.</h3>
+                        <p><code>ipCountryCode</code> looks the visitor up in a cached IPv4 range table, with the browser language as a fallback hint.</p>
+                        <div class="tags">
+                            <span>ipCountryCode</span>
+                            <span>24 h refresh</span>
+                        </div>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 6h16v12H4zM4 10h16M8 15h4"></path>
+                            </svg>
+                        </div>
+                        <h3>Daily JSON storage.</h3>
+                        <p><code>recordStats</code> validates a payload and merges duration updates into one visit under today's bucket.</p>
+                        <div class="tags">
+                            <span>trafficDir</span>
+                            <span>15 s flush</span>
+                        </div>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 20V10M10 20V5M16 20v-7M22 20H2"></path>
+                            </svg>
+                        </div>
+                        <h3>Traffic reports.</h3>
+                        <p><code>compare24hr</code> and <code>compareStats</code> return visitors, pages, bounce, durations, referrers, devices and per-tag metrics.</p>
+                        <div class="tags">
+                            <span>compare24hr</span>
+                            <span>compareStats</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="flow">
+            <div class="shell">
+                <div class="section-head reveal">
+                    <p class="eyebrow">First run</p>
+                    <h2>Two calls to a working server.</h2>
+                    <p class="lead">
+                        The first boot downloads the IP range table once. Later
+                        boots load it from disk and pick up where the data left
+                        off.
+                    </p>
+                </div>
+                <div class="steps">
+                    <article class="step reveal">
+                        <span>01</span>
+                        <h3>Install</h3>
+                        <p>One package, two builds: CommonJS for Node.js 18+ and a UMD bundle that exposes <code>dsAnalytics</code>.</p>
+                    </article>
+                    <article class="step reveal">
+                        <span>02</span>
+                        <h3>Start</h3>
+                        <p><code>startAnalyticsServer</code> wires the IP service, applies the stats config and starts the 15-second flusher.</p>
+                    </article>
+                    <article class="step reveal">
+                        <span>03</span>
+                        <h3>Record and read</h3>
+                        <p>Call <code>recordStats</code> in your POST handler, then read reports with <code>compare24hr</code> or <code>compareStats</code>.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section band" id="case-study">
+            <div class="shell case-grid">
+                <div class="case-copy reveal">
+                    <p class="eyebrow">Proof</p>
+                    <div class="case-lockup">
+                        <img src="coinexams-logo.svg" alt="CoinExams logo" width="38" height="38">
+                        <span>CoinExams</span>
+                    </div>
+                    <h2>Market data and live traffic on one homepage.</h2>
+                    <p class="lead">
+                        CoinExams reviews and compares crypto coins, courses and
+                        market data. Its homepage shows coin statistics, visitor
+                        counts and ad views that come from
+                        @degreesign/analytics, recorded anonymously and reported
+                        from its own server.
+                    </p>
+                    <ul class="case-points">
+                        <li><span>Use</span> Pageviews, clicks and in-view ad impressions across the public site.</li>
+                        <li><span>Result</span> Coin statistics, visitor counts and ad views on the homepage.</li>
+                        <li><span>Privacy</span> An anonymous, rotating statsId with no profiles and no third-party script.</li>
+                    </ul>
+                    <div class="case-actions">
+                        <a class="button ink" href="https://coinexams.com/" target="_blank" rel="noreferrer">
+                            See it live
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <span class="case-meta">Screenshot from coinexams.com</span>
+                    </div>
+                </div>
+                <div class="case-visual reveal">
+                    <figure class="case-shot">
+                        <img src="coinexams-home.png" width="800" height="457" alt="CoinExams homepage showing crypto utility statistics, visitor counts and ad views.">
+                        <figcaption>coinexams.com homepage</figcaption>
+                    </figure>
+                    <span class="case-chip">
+                        <i aria-hidden="true"></i>
+                        in production
+                    </span>
+                    <p class="case-note">Coin statistics, visitors and ad views on one screen.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="specs">
+            <div class="shell">
+                <div class="section-head reveal">
+                    <p class="eyebrow">Specs</p>
+                    <h2>Two builds, one contract.</h2>
+                    <p class="lead">
+                        The browser build builds payloads. The Node.js build
+                        receives, protects, stores and analyses them. Your
+                        <code>record</code> callback is the seam between them.
+                    </p>
+                </div>
+                <div class="spec-grid">
+                    <article class="card spec-card reveal">
+                        <div class="spec-top">
+                            <h3>Browser build</h3>
+                            <span class="badge soft">UMD &middot; dsAnalytics</span>
+                        </div>
+                        <p>For the page that counts the visit. Small enough to load from a CDN with one script tag.</p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Export</th>
+                                        <th scope="col">Purpose</th>
+                                        <th scope="col">Here</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>webAnalytics</code></td>
+                                        <td>Pageview heartbeat</td>
+                                        <td class="yes">Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>recordEvent</code></td>
+                                        <td>Click and inview payloads</td>
+                                        <td class="yes">Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>setWebConfig</code></td>
+                                        <td>Heartbeat interval</td>
+                                        <td class="yes">Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>recordStats</code></td>
+                                        <td>Store a visit</td>
+                                        <td class="no">No</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>compareStats</code></td>
+                                        <td>Analyse a range</td>
+                                        <td class="no">No</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="fine">
+                            Needs <code>navigator</code>, <code>localStorage</code>
+                            and <code>document</code>. It never sends a request
+                            itself; your <code>record</code> callback does.
+                        </p>
+                    </article>
+                    <article class="card spec-card reveal">
+                        <div class="spec-top">
+                            <h3>Node.js build</h3>
+                            <span class="badge">CommonJS &middot; 18+</span>
+                        </div>
+                        <p>For the service that owns the data. It rate-limits, geolocates, persists and reports.</p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Export</th>
+                                        <th scope="col">Purpose</th>
+                                        <th scope="col">Here</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>startAnalyticsServer</code></td>
+                                        <td>One-call bootstrap</td>
+                                        <td class="yes">Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>recordStats</code></td>
+                                        <td>Validate and store</td>
+                                        <td class="yes">Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ipCheck</code></td>
+                                        <td>Rate-limit an IP</td>
+                                        <td class="yes">Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>compare24hr</code></td>
+                                        <td>Today vs. yesterday</td>
+                                        <td class="yes">Yes</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>webAnalytics</code></td>
+                                        <td>Browser capture</td>
+                                        <td class="no">No</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="fine">
+                            Needs Node.js 18+ and <code>fetch</code>. Storage is
+                            one JSON set per day, so a report reads only the days
+                            it needs.
+                        </p>
+                    </article>
+                </div>
+                <div class="straight reveal">
+                    <h3>Straight talk.</h3>
+                    <p>
+                        This is a data layer, not a dashboard. There is no chart
+                        page, no login and no sharing link: you render the report
+                        objects yourself. Hosted analytics is a better fit when
+                        you want a finished product on day one. This package is
+                        the better fit when the records must stay on your disk and
+                        the UI is yours.
+                    </p>
+                </div>
+                <details class="specs reveal">
+                    <summary>Technical details</summary>
+                    <div class="limits">
+                        <div class="limit-card">
+                            <h3>Limits and defaults</h3>
+                            <ul>
+                                <li><span>Heartbeat interval</span><strong>5 s default, 1&ndash;300 s</strong></li>
+                                <li><span>Disk flush</span><strong>every 15 s</strong></li>
+                                <li><span>Tag length</span><strong>64 characters</strong></li>
+                                <li><span>Stats id length</span><strong>64 characters</strong></li>
+                                <li><span>Referrer length</span><strong>300 characters</strong></li>
+                                <li><span>URI length</span><strong>150 characters</strong></li>
+                                <li><span>Duration per visit</span><strong>43,200 s</strong></li>
+                                <li><span>Report window</span><strong>366 days</strong></li>
+                            </ul>
+                        </div>
+                        <div class="limit-card">
+                            <h3>Service and transport</h3>
+                            <ul>
+                                <li><span>IP rate limits</span><strong>100 / 500 / 3000</strong></li>
+                                <li><span>Rate-limit reset</span><strong>every 5 min</strong></li>
+                                <li><span>IP range refresh</span><strong>every 24 h</strong></li>
+                                <li><span>Range source</span><strong>dbip IPv4 CSV</strong></li>
+                                <li><span>Traffic folder</span><strong>traffic</strong></li>
+                                <li><span>Payload transport</span><strong>your callback</strong></li>
+                                <li><span>Storage format</span><strong>JSON on disk</strong></li>
+                                <li><span>Runtime deps</span><strong>cache, utils</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <section class="section band" id="architecture">
+            <div class="shell arch-grid">
+                <div class="arch-copy reveal">
+                    <p class="eyebrow">Architecture</p>
+                    <h2>No black box.</h2>
+                    <p class="lead">
+                        Every module, function and type is on one offline HTML
+                        page with its real definition line, the relations between
+                        them and the full payload path. Read it before you ship
+                        it.
+                    </p>
+                    <ul class="arch-points">
+                        <li><span>01</span> Host boundary and public entries</li>
+                        <li><span>02</span> Browser capture and the heartbeat</li>
+                        <li><span>03</span> Server start and the traffic pipeline</li>
+                        <li><span>04</span> IP service and configuration</li>
+                        <li><span>05</span> Types and the build</li>
+                    </ul>
+                    <a class="button primary arch-button" href="architecture.html" target="_blank" rel="noreferrer">
+                        Open the full architecture
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <p class="arch-note">
+                        Opens in a new tab. One self-contained HTML file.
+                        <a href="https://github.com/DegreeSign/ds_analytics" target="_blank" rel="noreferrer">Browse the source</a>.
+                    </p>
+                </div>
+                <a class="arch-preview reveal" href="architecture.html" target="_blank" rel="noreferrer" aria-label="Open the full architecture in a new tab">
+                    <div class="arch-top">
+                        <span class="arch-dot" aria-hidden="true"></span>
+                        <span>code structure</span>
+                        <span>full map</span>
+                    </div>
+                    <div class="arch-bands">
+                        <div class="arch-band">
+                            <span>Host boundary</span>
+                            <small>the page, its server and the callback</small>
+                        </div>
+                        <div class="arch-band">
+                            <span>Public entries</span>
+                            <small>what the two bundles export</small>
+                        </div>
+                        <div class="arch-band">
+                            <span>Browser capture</span>
+                            <small>build payloads, send on a heartbeat</small>
+                        </div>
+                        <div class="arch-band">
+                            <span>Server start and traffic pipeline</span>
+                            <small>record, store and analyse visits</small>
+                        </div>
+                        <div class="arch-band">
+                            <span>IP service and configuration</span>
+                            <small>ranges, rate limits and country lookup</small>
+                        </div>
+                        <div class="arch-band">
+                            <span>Types and build</span>
+                            <small>the shapes and the webpack entry points</small>
+                        </div>
+                    </div>
+                    <div class="arch-foot">
+                        <span>Open full architecture</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="section" id="install">
+            <div class="shell install-grid">
+                <div class="reveal">
+                    <p class="eyebrow">Install</p>
+                    <h2>One command to the first payload.</h2>
+                    <p class="lead">
+                        Install the package, start the server once at boot and
+                        call <code>recordStats</code> from your handler. The
+                        browser sample beside it is the same API the demo uses.
+                    </p>
+                    <div class="cmd">
+                        <code>npm install @degreesign/analytics</code>
+                        <button type="button" id="copy-install" data-copy="npm install @degreesign/analytics">
+                            Copy
+                        </button>
+                    </div>
+                    <p class="fine">
+                        First call: <code>startAnalyticsServer</code> downloads
+                        the IP range table once. Later boots load
+                        <code>ip_range.json</code> from disk and refresh it in the
+                        background.
+                    </p>
+                    <div class="tags">
+                        <span>Node.js 18+</span>
+                        <span>browser UMD</span>
+                        <span>TypeScript</span>
+                        <span>React &middot; Vue &middot; Svelte</span>
+                    </div>
+                </div>
+                <pre class="code reveal"><code><span class="tok-key">import</span> {
+    <span class="tok-var">setWebConfig</span>, <span class="tok-var">webAnalytics</span>, <span class="tok-var">recordEvent</span>, <span class="tok-var">StatsEventType</span>,
+} <span class="tok-key">from</span> <span class="tok-str">"@degreesign/analytics"</span>;
+
+<span class="tok-fn">setWebConfig</span>({ checkInterval: <span class="tok-str">5e3</span> });
+
+<span class="tok-fn">webAnalytics</span>({
+    record: (data, final) =&gt; {
+        <span class="tok-key">const</span> body = <span class="tok-fn">JSON.stringify</span>(data);
+        <span class="tok-fn">fetch</span>(<span class="tok-str">"/api/analytics"</span>, {
+            method: <span class="tok-str">"POST"</span>, body, keepalive: <span class="tok-str">true</span>,
+        });
+    },
+});
+
+<span class="tok-fn">recordEvent</span>({
+    eventType: StatsEventType.click,
+    tag: <span class="tok-str">"signup-cta"</span>,
+});</code></pre>
+            </div>
+        </section>
+
+        <section class="section band" id="faq">
+            <div class="shell">
+                <div class="section-head reveal">
+                    <p class="eyebrow">FAQ</p>
+                    <h2>The questions you are about to ask.</h2>
+                    <p class="lead">
+                        Short answers, no asterisks. Every answer here is also in
+                        the structured data on this page.
+                    </p>
+                </div>
+                <div class="faq-grid">
+                    <article class="faq-item reveal">
+                        <h3>What does it do?</h3>
+                        <p>The browser bundle records pageviews, clicks and in-view events and hands each payload to your record callback. The Node.js bundle receives those payloads, rate-limits IPs, resolves countries and stores visits as JSON files you own.</p>
+                    </article>
+                    <article class="faq-item reveal">
+                        <h3>Is it free?</h3>
+                        <p>Yes. It is released under the MIT License for personal and commercial projects.</p>
+                    </article>
+                    <article class="faq-item reveal">
+                        <h3>Does it use cookies?</h3>
+                        <p>No. Visitors are identified by a random statsId kept in localStorage and reused for up to one month. The package sets no tracking cookies.</p>
+                    </article>
+                    <article class="faq-item reveal">
+                        <h3>Does it need a server?</h3>
+                        <p>Yes, for storage and reports. The browser bundle only builds payloads; a Node.js 18+ process receives them, rate-limits them and writes daily traffic JSON under the configured trafficDir.</p>
+                    </article>
+                    <article class="faq-item reveal">
+                        <h3>Does it work in Node.js and the browser?</h3>
+                        <p>Yes. The package ships a CommonJS build for Node.js 18+ and a UMD browser build that exposes the global dsAnalytics. It is framework agnostic and written in TypeScript.</p>
+                    </article>
+                    <article class="faq-item reveal">
+                        <h3>What does it not do?</h3>
+                        <p>It does not render a dashboard. It returns report objects, charts data and per-tag metrics for you to display; there is no hosted UI, no login and no third-party analytics service.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section cta" id="start">
+            <div class="shell cta-inner reveal">
+                <p class="eyebrow">Start here</p>
+                <h2>See the direction.</h2>
+                <p class="lead">
+                    Three event types, zero cookies and two runtime dependencies
+                    &mdash; aggregated on your own server under the MIT licence.
+                </p>
+                <div class="actions">
+                    <a class="button primary" href="#install">Get the install command</a>
+                    <a class="button ghost" href="#demo">Try the demo</a>
+                </div>
+                <p class="fine">
+                    MIT licence &middot; Node.js 18+ and any modern browser
+                    &middot; no cookies
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="shell footer-inner">
+            <div>
+                <a class="brand" href="#top">@degreesign/analytics</a>
+                <p>Self-hosted web analytics for Node.js and the browser. No cookies, no third-party service.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#demo">Demo</a>
+                <a href="#faq">FAQ</a>
+                <a href="architecture.html" target="_blank" rel="noreferrer">Architecture</a>
+                <a href="https://github.com/DegreeSign/ds_analytics" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://www.npmjs.com/package/@degreesign/analytics" target="_blank" rel="noreferrer">npm</a>
+                <a href="https://github.com/DegreeSign/ds_analytics/blob/main/LICENSE" target="_blank" rel="noreferrer">License</a>
+            </div>
+        </div>
+        <div class="shell footer-base">
+            <span>MIT</span>
+            <span>Node.js 18+ &middot; browser UMD</span>
+        </div>
+    </footer>
+
+    <nav class="floating-menu" aria-label="Primary">
+        <div class="floating-track">
+            <a class="float-button is-selected" href="#top" data-target="#top" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4 11 8-7 8 7"></path>
+                    <path d="M6 10v9h12v-9"></path>
+                </svg>
+                <span class="float-label">Overview</span>
+            </a>
+            <a class="float-button" href="#demo" data-target="#demo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <path d="m7 9 3 3-3 3M13 15h4"></path>
+                </svg>
+                <span class="float-label">Demo</span>
+            </a>
+            <a class="float-button" href="#capabilities" data-target="#capabilities">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 7h8M16 7h4M4 17h4M12 17h8"></path>
+                    <circle cx="14" cy="7" r="2"></circle>
+                    <circle cx="10" cy="17" r="2"></circle>
+                </svg>
+                <span class="float-label">What you get</span>
+            </a>
+            <a class="float-button" href="#case-study" data-target="#case-study">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="9" r="5"></circle>
+                    <path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"></path>
+                    <path d="m10 9 1.5 1.5L14.5 7.5"></path>
+                </svg>
+                <span class="float-label">Proof</span>
+            </a>
+            <a class="float-button" href="#specs" data-target="#specs">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5"></path>
+                    <path d="m3 16 9 5 9-5"></path>
+                </svg>
+                <span class="float-label">Specs</span>
+            </a>
+            <a class="float-button" href="#architecture" data-target="#architecture">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="7" height="6" rx="1"></rect>
+                    <rect x="14" y="4" width="7" height="6" rx="1"></rect>
+                    <rect x="8.5" y="15" width="7" height="6" rx="1"></rect>
+                    <path d="M6.5 10v2h11v-2M12 12v3"></path>
+                </svg>
+                <span class="float-label">Architecture</span>
+            </a>
+            <a class="float-button" href="#install" data-target="#install">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v11m0 0 4-4m-4 4-4-4"></path>
+                    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                </svg>
+                <span class="float-label">Install</span>
+            </a>
+        </div>
+    </nav>
+
+    <script defer src="./showcase.js"></script>
+</body>
+</html>

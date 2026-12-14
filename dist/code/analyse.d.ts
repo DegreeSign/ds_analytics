@@ -1,12 +1,7 @@
+import { ipArray, ipNumber, ipValid } from "@degreesign/utils";
 import { IPRange } from "../types/ip";
 import { CountryCode } from "./constants";
 declare const 
-/** IP Num */
-ipNumericalValue: (ip: string) => number, 
-/** IP array */
-ipArray: (ips: string) => string[], 
-/** Safe IP key */
-validIP: (ip: string) => boolean, 
 /** Parsed range limit */
 ipRangesMax = 1000000, 
 /** Valid IP range */
@@ -23,4 +18,4 @@ ipRangeIndex: (ipRange: IPRange[], num: number) => number, ipCountryCode: ({ cod
     ips: string;
     ipRange: IPRange[];
 }) => CountryCode;
-export { ipNumericalValue, ipArray, validIP, ipRangesMax, validIPRange, ipRangeSort, ipRangeIndex, ipCountryCode, };
+export { ipArray, ipNumber as ipNumericalValue, ipValid as validIP, ipRangesMax, validIPRange, ipRangeSort, ipRangeIndex, ipCountryCode, };

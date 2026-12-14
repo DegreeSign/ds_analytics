@@ -1,5 +1,9 @@
 # ChangeLog
 
+## 1.2.0
+
+- `validIP` accepts empty values and narrows type.
+
 ## 1.1.9
 
 - `recordStats` now prefixes a missing leading slash on visit URIs, and stored visits are read under the same normalised URI.

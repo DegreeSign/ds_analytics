@@ -40,4 +40,11 @@ interface RateLimits {
     /** paid list (default 3000) */
     priorityAccess: number;
 }
-export { IPList, IPCountryRange, IPRange, IPData, IPConfig, RateLimits, };
+/** Trusted list input */
+interface IPTrustInput {
+    /** Counter map */
+    counters: NumberObj;
+    /** IP or chain */
+    ips: string;
+}
+export { IPList, IPCountryRange, IPRange, IPData, IPConfig, RateLimits, IPTrustInput, };
